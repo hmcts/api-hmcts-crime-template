@@ -20,10 +20,14 @@ paths:
       operationId: getRoot
       tags:
         - root
-
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
       responses:
         '200':
           description: OK
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
           content:
             text/plain:
               schema:
@@ -44,22 +48,53 @@ paths:
           schema:
             type: integer
             format: int64
+        - $ref: '#/components/parameters/CorrelationId'
       responses:
         '200':
           description:  Examples found
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ExampleResponse"
         '400':
           description: Bad input parameter
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
 components:
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: >-
+        ID that ties this request to its logs. Send your own to trace a call
+        end to end; if you don't, the gateway sets one. Quote it to support.
+      schema:
+        $ref: '#/components/schemas/CorrelationId'
+
+  headers:
+    CorrelationId:
+      description: The request's correlation ID, as sent or as set by the gateway
+      required: true
+      schema:
+        $ref: '#/components/schemas/CorrelationId'
+
   schemas:
+    CorrelationId:
+      type: string
+      description: >-
+        32 to 64 characters: letters, digits, '.', '_' or '-'.
+      example: 3f2b8c1e-7d4a-4e9b-9c61-2a5d0f8e4b17
+
     ExampleResponse:
       description: Details of examples associated with the example id
       type: object
